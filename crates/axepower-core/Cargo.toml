@@ -1,0 +1,48 @@
+[package]
+name = "axepower-core"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Core business logic, telemetry, power management, skins, music, LAN Drop, uninstaller, software hub, routines, and security for AxePower."
+
+[features]
+default = ["audio"]
+audio = ["dep:symphonia", "dep:cpal", "dep:lofty"]
+
+[dependencies]
+anyhow.workspace = true
+thiserror.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+uuid.workspace = true
+tokio.workspace = true
+axum.workspace = true
+reqwest.workspace = true
+rusqlite.workspace = true
+sysinfo.workspace = true
+qrcode.workspace = true
+ed25519-dalek.workspace = true
+rand.workspace = true
+sha2.workspace = true
+hex.workspace = true
+base64.workspace = true
+dirs.workspace = true
+regex.workspace = true
+walkdir.workspace = true
+tracing.workspace = true
+image.workspace = true
+local-ip-address.workspace = true
+url.workspace = true
+percent-encoding.workspace = true
+symphonia = { workspace = true, optional = true }
+cpal = { workspace = true, optional = true }
+lofty = { workspace = true, optional = true }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

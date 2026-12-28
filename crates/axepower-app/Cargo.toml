@@ -1,0 +1,30 @@
+[package]
+name = "axepower-app"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Pure Rust native desktop GUI (eframe/egui) for AxePower."
+
+[[bin]]
+name = "axepower"
+path = "src/main.rs"
+
+[dependencies]
+axepower-core.workspace = true
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+uuid.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+image.workspace = true
+eframe.workspace = true
+egui.workspace = true
+qrcode.workspace = true
+dirs.workspace = true
+walkdir.workspace = true
+url.workspace = true

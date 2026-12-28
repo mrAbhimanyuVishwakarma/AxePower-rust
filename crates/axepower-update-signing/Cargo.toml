@@ -1,0 +1,23 @@
+[package]
+name = "axepower-update-signing"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Ed25519 update manifest signing and verification CLI for AxePower."
+
+[[bin]]
+name = "axepower-update-signing"
+path = "src/main.rs"
+
+[dependencies]
+axepower-core = { workspace = true, default-features = false }
+anyhow.workspace = true
+serde_json.workspace = true
+ed25519-dalek.workspace = true
+rand.workspace = true
+base64.workspace = true
+sha2.workspace = true
+hex.workspace = true
+chrono.workspace = true

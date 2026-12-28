@@ -1,0 +1,16 @@
+pub mod auto_switch;
+pub mod battery;
+pub mod dashboard;
+pub mod debloat;
+pub mod game_mode;
+pub mod music;
+pub mod overlay;
+pub mod phone_hub;
+pub mod profile;
+pub mod settings;
+pub mod system_care;
+pub mod terminal;
+pub mod tools;
+pub mod trust;
+pub mod uninstaller;
+pub mod updates;

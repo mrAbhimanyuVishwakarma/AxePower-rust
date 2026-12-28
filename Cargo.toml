@@ -1,0 +1,63 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/axepower-core",
+    "crates/axepower-app",
+    "crates/axepower-update-signing",
+]
+
+[workspace.package]
+version = "2.1.6"
+edition = "2021"
+authors = ["Abhimanyu Vishwakarma"]
+license = "MIT"
+repository = "https://github.com/mrAbhimanyuVishwakarma/AxePower-rust"
+homepage = "https://github.com/mrAbhimanyuVishwakarma/AxePower"
+description = "One-click laptop power optimizer and desktop control center, remade in pure Rust."
+
+[workspace.dependencies]
+axepower-core = { path = "crates/axepower-core" }
+anyhow = "1"
+thiserror = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+chrono = { version = "0.4", features = ["serde"] }
+uuid = { version = "1", features = ["v4", "serde"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "fs", "io-util", "time", "sync", "process", "signal"] }
+axum = { version = "0.8", features = ["multipart"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "stream"] }
+rusqlite = { version = "0.32", features = ["bundled"] }
+sysinfo = "0.33"
+qrcode = "0.14"
+ed25519-dalek = { version = "2", features = ["rand_core"] }
+rand = "0.8"
+sha2 = "0.10"
+hex = "0.4"
+base64 = "0.22"
+dirs = "6"
+regex = "1"
+walkdir = "2"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "ico"] }
+eframe = { version = "0.31", features = ["glow"] }
+egui = "0.31"
+lofty = "0.22"
+symphonia = { version = "0.5", features = ["mp3", "flac", "ogg", "vorbis", "wav", "aac", "isomp4"] }
+cpal = "0.15"
+local-ip-address = "0.6"
+url = "2"
+percent-encoding = "2"
+tempfile = "3"
+windows-sys = { version = "0.59", features = [
+    "Win32_Foundation",
+    "Win32_System_Power",
+    "Win32_System_SystemInformation",
+    "Win32_System_Threading",
+    "Win32_System_ProcessStatus",
+    "Win32_System_Registry",
+    "Win32_Graphics_Gdi",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_Security_Cryptography",
+    "Win32_System_Memory",
+] }
