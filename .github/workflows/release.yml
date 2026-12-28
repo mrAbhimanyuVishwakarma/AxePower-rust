@@ -78,8 +78,16 @@ jobs:
           New-Item -ItemType Directory -Force -Path dist, target/x86_64-pc-windows-gnu/release | Out-Null
           Copy-Item target/release/axepower.exe target/x86_64-pc-windows-gnu/release/AxePower.exe -Force
           Copy-Item target/release/axepower-update-signing.exe target/x86_64-pc-windows-gnu/release/axepower-update-signing.exe -Force
-          makensis "/DAPP_VERSION=$ver" installer/windows/axepower.nsi
-          Compress-Archive -Path target/release/axepower.exe, target/release/axepower-update-signing.exe, LICENSE, skins, Profiles -DestinationPath "dist/AxePower-v$ver-windows-x86_64.zip" -Force
+          $nsis = (Get-Command makensis -ErrorAction SilentlyContinue)?.Source
+          if (-not $nsis) { $nsis = "C:\Program Files (x86)\NSIS\makensis.exe" }
+          if (-not (Test-Path $nsis)) { $nsis = "C:\Program Files\NSIS\makensis.exe" }
+          & $nsis "/DAPP_VERSION=$ver" installer/windows/axepower.nsi
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $stage = "dist/AxePower-v$ver-windows-x86_64"
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item target/x86_64-pc-windows-gnu/release/AxePower.exe, target/release/axepower-update-signing.exe, LICENSE, skins, Profiles -Destination $stage -Recurse -Force
+          Compress-Archive -Path $stage -DestinationPath "dist/AxePower-v$ver-windows-x86_64.zip" -Force
+          Remove-Item $stage -Recurse -Force
       - uses: actions/upload-artifact@v4
         with:
           name: windows-packages
