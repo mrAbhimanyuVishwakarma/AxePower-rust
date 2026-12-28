@@ -20,10 +20,10 @@ pub fn render(app: &mut AxePowerApp, ui: &mut Ui, p: &SkinPalette) {
 
     ui.horizontal(|ui| {
         for (tab, lbl) in [
-            (PhoneTab::PhoneControl, "📱 Phone Control"),
-            (PhoneTab::SecondMonitor, "🖥 Second Monitor"),
-            (PhoneTab::LanDrop, "📂 LAN Drop"),
-            (PhoneTab::PhoneLink, "🔗 Phone Link"),
+            (PhoneTab::PhoneControl, "Phone Control"),
+            (PhoneTab::SecondMonitor, "Second Monitor"),
+            (PhoneTab::LanDrop, "LAN Drop"),
+            (PhoneTab::PhoneLink, "Phone Link"),
         ] {
             if ui.selectable_label(app.phone_tab == tab, lbl).clicked() {
                 app.phone_tab = tab;
@@ -81,7 +81,7 @@ fn render_scrcpy(app: &mut AxePowerApp, ui: &mut Ui, p: &SkinPalette) {
             ui.checkbox(&mut app.scrcpy_opts.audio_enabled, "Forward audio");
         });
         ui.add_space(6.0);
-        if accent_button(ui, p, "▶ Start Screen Mirroring (scrcpy)").clicked() {
+        if accent_button(ui, p, "> Start Screen Mirroring (scrcpy)").clicked() {
             match PhoneHubService::launch_scrcpy(&app.scrcpy_opts) {
                 Ok(m) | Err(m) => app.toast(m),
             }

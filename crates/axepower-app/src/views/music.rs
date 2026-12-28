@@ -34,7 +34,7 @@ pub fn render(app: &mut AxePowerApp, ui: &mut Ui, p: &SkinPalette) {
                 }
             });
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if ui.button("✨ Ambient Mode").clicked() {
+                if ui.button("Ambient Mode").clicked() {
                     app.ambient_mode_open = !app.ambient_mode_open;
                 }
             });
@@ -53,31 +53,31 @@ pub fn render(app: &mut AxePowerApp, ui: &mut Ui, p: &SkinPalette) {
         });
 
         ui.horizontal(|ui| {
-            if ui.button("⏮ Prev").clicked() {
+            if ui.button("|< Prev").clicked() {
                 app.music_service.previous();
             }
             let play_lbl = if snap.status == PlaybackStatus::Playing {
-                "⏸ Pause"
+                "|| Pause"
             } else {
-                "▶ Play"
+                "> Play"
             };
             if accent_button(ui, p, play_lbl).clicked() {
                 app.music_service.toggle_play_pause();
             }
-            if ui.button("⏭ Next").clicked() {
+            if ui.button(">| Next").clicked() {
                 app.music_service.next();
             }
-            if ui.button("⏹ Stop").clicked() {
+            if ui.button("[] Stop").clicked() {
                 app.music_service.stop();
             }
-            let shuf_lbl = if snap.shuffle { "🔀 Shuffle: ON" } else { "🔀 Shuffle" };
+            let shuf_lbl = if snap.shuffle { "Shuffle: ON" } else { "Shuffle" };
             if ui.button(shuf_lbl).clicked() {
                 app.music_service.toggle_shuffle();
             }
             let rep_lbl = match snap.repeat {
-                RepeatMode::Off => "🔁 Repeat: Off",
-                RepeatMode::All => "🔁 Repeat: All",
-                RepeatMode::One => "🔂 Repeat: One",
+                RepeatMode::Off => "Repeat: Off",
+                RepeatMode::All => "Repeat: All",
+                RepeatMode::One => "Repeat: One",
             };
             if ui.button(rep_lbl).clicked() {
                 app.music_service.cycle_repeat();
@@ -90,7 +90,7 @@ pub fn render(app: &mut AxePowerApp, ui: &mut Ui, p: &SkinPalette) {
                 {
                     app.music_service.set_volume(vol);
                 }
-                if ui.button(if snap.muted { "🔇" } else { "🔊" }).clicked() {
+                if ui.button(if snap.muted { "Mute" } else { "Vol" }).clicked() {
                     app.music_service.toggle_mute();
                 }
             });
@@ -152,7 +152,7 @@ pub fn render(app: &mut AxePowerApp, ui: &mut Ui, p: &SkinPalette) {
                     } else {
                         for (i, t) in filtered.iter().enumerate() {
                             ui.horizontal(|ui| {
-                                if ui.button("▶").clicked() {
+                                if ui.button(">").clicked() {
                                     app.music_service.play_tracks(filtered.clone(), i);
                                 }
                                 ui.vertical(|ui| {
@@ -181,7 +181,7 @@ pub fn render(app: &mut AxePowerApp, ui: &mut Ui, p: &SkinPalette) {
                     for (i, item) in q_items.iter().enumerate() {
                         let is_cur = snap.queue_index == Some(i);
                         let label = if is_cur {
-                            RichText::new(format!("♫ {} — {}", item.track.artist, item.track.title))
+                            RichText::new(format!("{} — {}", item.track.artist, item.track.title))
                                 .color(p.accent)
                                 .strong()
                         } else {

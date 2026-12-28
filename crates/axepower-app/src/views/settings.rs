@@ -32,9 +32,9 @@ pub fn render(app: &mut AxePowerApp, ui: &mut Ui, p: &SkinPalette) {
                 for skin in &skins {
                     let selected = app.settings.skin_id.eq_ignore_ascii_case(&skin.id);
                     let border = if selected {
-                        Stroke::new(2.0, c32(&skin.accent))
+                        Stroke::new(2.0_f32, c32(&skin.accent))
                     } else {
-                        Stroke::new(1.0, p.border)
+                        Stroke::new(1.0_f32, p.border)
                     };
                     let btn = egui::Frame::new()
                         .fill(c32(&skin.card))

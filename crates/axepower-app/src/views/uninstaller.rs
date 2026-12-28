@@ -16,10 +16,10 @@ pub fn render(app: &mut AxePowerApp, ui: &mut Ui, p: &SkinPalette) {
 
     ui.horizontal(|ui| {
         for (tab, lbl) in [
-            (UninstallerTab::Apps, "📦 Applications"),
-            (UninstallerTab::Leftovers, "🧹 Leftover Scanner"),
-            (UninstallerTab::Treemap, "🗺 Size Treemap"),
-            (UninstallerTab::History, "📜 History"),
+            (UninstallerTab::Apps, "Applications"),
+            (UninstallerTab::Leftovers, "Leftover Scanner"),
+            (UninstallerTab::Treemap, "Size Treemap"),
+            (UninstallerTab::History, "History"),
         ] {
             if ui.selectable_label(app.uninstaller_tab == tab, lbl).clicked() {
                 app.uninstaller_tab = tab;
@@ -152,7 +152,7 @@ pub fn render(app: &mut AxePowerApp, ui: &mut Ui, p: &SkinPalette) {
                     );
                     let col = palette[i % palette.len()];
                     painter.rect_filled(rect, CornerRadius::same(4), col.gamma_multiply(0.75));
-                    painter.rect_stroke(rect, CornerRadius::same(4), Stroke::new(1.0, p.window), egui::StrokeKind::Inside);
+                    painter.rect_stroke(rect, CornerRadius::same(4), Stroke::new(1.0_f32, p.window), egui::StrokeKind::Inside);
                     if rect.width() > 64.0 && rect.height() > 26.0 {
                         painter.text(
                             Pos2::new(rect.left() + 6.0, rect.top() + 8.0),

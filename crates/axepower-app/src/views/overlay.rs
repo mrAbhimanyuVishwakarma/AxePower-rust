@@ -149,7 +149,7 @@ pub fn render(app: &mut AxePowerApp, ui: &mut Ui, p: &SkinPalette) {
                 changed |= c[0].checkbox(&mut app.settings.overlay.show_cpu, "CPU usage & clock").changed();
                 changed |= c[0].checkbox(&mut app.settings.overlay.show_gpu, "GPU usage & clock").changed();
                 changed |= c[0].checkbox(&mut app.settings.overlay.show_ram, "RAM used / total").changed();
-                changed |= c[0].checkbox(&mut app.settings.overlay.show_net, "Network ↓ / ↑").changed();
+                changed |= c[0].checkbox(&mut app.settings.overlay.show_net, "Network down / up").changed();
                 changed |= c[0].checkbox(&mut app.settings.overlay.show_battery, "Battery & watts").changed();
                 changed |= c[1].checkbox(&mut app.settings.overlay.show_temps, "Temperatures").changed();
                 changed |= c[1].checkbox(&mut app.settings.overlay.show_sparkline, "Live CPU/GPU graph").changed();
@@ -329,7 +329,7 @@ pub fn render_hud_contents(
                         ui.label(RichText::new(format!("RAM {:.0}%", snap.ram_usage_percent)).size(fs).monospace().color(Color32::WHITE));
                     }
                     if cfg.show_net {
-                        ui.label(RichText::new(format!("↓{}", format_bps(snap.net_rx_bps))).size(fs).monospace().color(Color32::from_rgb(244, 114, 182)));
+                        ui.label(RichText::new(format!("D:{}", format_bps(snap.net_rx_bps))).size(fs).monospace().color(Color32::from_rgb(244, 114, 182)));
                     }
                     if cfg.show_battery && bat.has_battery {
                         ui.label(RichText::new(format!("BAT {}%", bat.battery_percentage)).size(fs).monospace().color(p.success));
@@ -388,8 +388,8 @@ pub fn render_hud_contents(
                         }
                         if cfg.show_net {
                             ui.label(RichText::new("NET").size(fs).strong().color(Color32::from_rgb(244, 114, 182)));
-                            ui.label(RichText::new(format!("↓ {}", format_bps(snap.net_rx_bps))).size(fs).monospace().color(Color32::WHITE));
-                            ui.label(RichText::new(format!("↑ {}", format_bps(snap.net_tx_bps))).size(fs).monospace().color(Color32::LIGHT_GRAY));
+                            ui.label(RichText::new(format!("D: {}", format_bps(snap.net_rx_bps))).size(fs).monospace().color(Color32::WHITE));
+                            ui.label(RichText::new(format!("U: {}", format_bps(snap.net_tx_bps))).size(fs).monospace().color(Color32::LIGHT_GRAY));
                             ui.end_row();
                         }
                         if cfg.show_battery {

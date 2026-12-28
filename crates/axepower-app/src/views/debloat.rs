@@ -24,7 +24,7 @@ pub fn render(app: &mut AxePowerApp, ui: &mut Ui, p: &SkinPalette) {
             });
             ui.label(RichText::new(&tool.description).color(p.text_secondary));
             ui.add_space(4.0);
-            ui.label(RichText::new(format!("⚠ {}", tool.risk_note)).size(12.0).color(p.warning));
+            ui.label(RichText::new(format!("! {}", tool.risk_note)).size(12.0).color(p.warning));
             ui.add_space(4.0);
             egui::Frame::new()
                 .fill(p.sidebar)

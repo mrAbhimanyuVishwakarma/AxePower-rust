@@ -22,7 +22,7 @@ pub fn render(_app: &mut AxePowerApp, ui: &mut Ui, p: &SkinPalette) {
         ui.add_space(6.0);
         for g in &inv.guarantees {
             ui.horizontal(|ui| {
-                ui.label(RichText::new("✓").color(p.success).strong());
+                crate::theme::draw_vec_icon(ui, crate::theme::VecIcon::Check, 12.0, p.success);
                 ui.label(RichText::new(g).size(12.5));
             });
         }

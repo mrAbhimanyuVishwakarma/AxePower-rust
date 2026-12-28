@@ -43,7 +43,7 @@ pub fn render(app: &mut AxePowerApp, ui: &mut Ui, p: &SkinPalette) {
                     let btn_label = if gm_active {
                         "Deactivate Game Mode"
                     } else {
-                        "⚡ Activate Game Mode"
+                        "Activate Game Mode"
                     };
                     if accent_button(ui, p, btn_label).clicked() {
                         app.toggle_game_mode();
@@ -72,7 +72,7 @@ pub fn render(app: &mut AxePowerApp, ui: &mut Ui, p: &SkinPalette) {
                     });
                 });
                 ui.add_space(4.0);
-                if ui.button("↻ Purge RAM / Optimize Memory").clicked() {
+                if ui.button("Purge RAM / Optimize Memory").clicked() {
                     let res = MemoryOptimizerService::optimize_memory();
                     app.toast(if res.succeeded { res.stdout } else { res.stderr });
                 }

@@ -1,4 +1,7 @@
-use crate::theme::{accent_button, badge_pill, c32, AssetTextures, SkinPalette};
+use crate::theme::{
+    accent_button, badge_pill, c32, draw_big_battery_badge, draw_vec_icon, paint_vec_icon,
+    AssetTextures, SkinPalette, VecIcon,
+};
 use crate::views;
 use axepower_core::models::{
     AppSettings, BackgroundAppInfo, InstalledApplication, InstalledGameInfo, LeftoverItem,
@@ -191,6 +194,8 @@ pub struct AxePowerApp {
     pub latest_update: Option<UpdateCheckResult>,
     pub patch_notes_open: bool,
     pub welcome_open: bool,
+    pub whats_new_expanded: bool,
+    pub header_music_open: bool,
     pub toast_message: Option<(String, Instant)>,
 }
 
@@ -349,6 +354,8 @@ impl AxePowerApp {
             latest_update: None,
             patch_notes_open: false,
             welcome_open,
+            whats_new_expanded: false,
+            header_music_open: false,
             toast_message: None,
         }
     }
@@ -577,28 +584,32 @@ impl AxePowerApp {
         }
     }
 
-    fn sidebar_item(&mut self, ui: &mut Ui, target: NavPage, icon: &str, label: &str, p: &SkinPalette) {
+    fn sidebar_item(&mut self, ui: &mut Ui, target: NavPage, icon: VecIcon, label: &str, p: &SkinPalette) {
         let active = self.page == target;
-        let fill = if active { p.hover } else { Color32::TRANSPARENT };
+        let desired = Vec2::new(ui.available_width(), 29.0);
+        let (rect, resp) = ui.allocate_exact_size(desired, egui::Sense::click());
+        let hovered = resp.hovered();
+        if active {
+            ui.painter().rect_filled(rect, CornerRadius::same(8), p.hover);
+            ui.painter().rect_stroke(rect, CornerRadius::same(8), Stroke::new(1.0_f32, p.border), egui::StrokeKind::Inside);
+        } else if hovered {
+            ui.painter().rect_filled(rect, CornerRadius::same(8), Color32::from_rgba_unmultiplied(p.hover.r(), p.hover.g(), p.hover.b(), 140));
+        }
         let fg = if active { p.text_primary } else { p.text_secondary };
-        let stroke = if active {
-            Stroke::new(1.0, p.border)
-        } else {
-            Stroke::NONE
-        };
-        let resp = egui::Button::new(
-            RichText::new(format!("{icon}  {label}"))
-                .size(13.0)
-                .color(fg)
-                .strong(),
-        )
-        .fill(fill)
-        .stroke(stroke)
-        .corner_radius(CornerRadius::same(8))
-        .min_size(Vec2::new(ui.available_width(), 28.0))
-        .ui_align_left();
-        let clicked = ui.add(resp).clicked();
-        if clicked {
+        paint_vec_icon(
+            ui.painter(),
+            Rect::from_center_size(egui::Pos2::new(rect.left() + 16.0, rect.center().y), Vec2::splat(16.0)),
+            icon,
+            fg,
+        );
+        ui.painter().text(
+            egui::Pos2::new(rect.left() + 34.0, rect.center().y),
+            egui::Align2::LEFT_CENTER,
+            label,
+            egui::FontId::proportional(13.0),
+            fg,
+        );
+        if resp.clicked() {
             if target == NavPage::Uninstaller && self.installed_apps.is_empty() {
                 self.installed_apps = ApplicationDiscoveryService::discover_installed();
             }
@@ -610,15 +621,7 @@ impl AxePowerApp {
     }
 }
 
-trait AlignLeftBtn {
-    fn ui_align_left(self) -> Self;
-}
-
-impl AlignLeftBtn for egui::Button<'_> {
-    fn ui_align_left(self) -> Self {
-        self
-    }
-}
+use egui::Rect;
 
 impl eframe::App for AxePowerApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
@@ -649,123 +652,180 @@ impl eframe::App for AxePowerApp {
         let p = self.palette.clone();
         p.apply_to_egui(ctx);
 
-        // Left Sidebar matching AxePower v2.1.6 grouped chrome.
+        // Left Sidebar matching original AxePower v2.1.8 grouped chrome.
         egui::SidePanel::left("axepower_sidebar")
-            .exact_width(214.0)
+            .exact_width(210.0)
             .resizable(false)
             .frame(
                 Frame::new()
                     .fill(p.sidebar)
-                    .stroke(Stroke::new(1.0, p.divider))
-                    .inner_margin(Margin::symmetric(12, 14)),
+                    .stroke(Stroke::new(1.0_f32, p.divider))
+                    .inner_margin(Margin::symmetric(10, 12)),
             )
             .show(ctx, |ui| {
-                // Brand header
+                // Brand header: Logo + AxePower / by mrabhimanyu
                 ui.horizontal(|ui| {
-                    if let Some(tex) = self.textures.get("logo") {
-                        ui.add(egui::Image::new(tex).fit_to_exact_size(Vec2::splat(30.0)));
+                    if let Some(tex) = self.textures.get("axe_mark") {
+                        ui.add(egui::Image::new(tex).fit_to_exact_size(Vec2::splat(32.0)));
                     }
-                    ui.label(
-                        RichText::new("AxePower")
-                            .size(19.0)
-                            .strong()
-                            .color(p.text_primary),
-                    );
+                    ui.vertical(|ui| {
+                        ui.spacing_mut().item_spacing.y = 0.0;
+                        ui.label(
+                            RichText::new("AxePower")
+                                .size(17.5)
+                                .strong()
+                                .color(p.text_primary),
+                        );
+                        ui.label(
+                            RichText::new("by mrabhimanyu")
+                                .size(10.0)
+                                .color(p.text_muted),
+                        );
+                    });
                 });
-                ui.add_space(14.0);
+                ui.add_space(12.0);
 
                 egui::ScrollArea::vertical()
                     .id_salt("sidebar_scroll")
-                    .max_height((ui.available_height() - 105.0).max(200.0))
+                    .max_height((ui.available_height() - 152.0).max(200.0))
                     .show(ui, |ui| {
-                        ui.spacing_mut().item_spacing.y = 3.0;
-                        ui.label(RichText::new("CONTROL").size(10.0).strong().color(p.text_muted));
-                        self.sidebar_item(ui, NavPage::Dashboard, "▣", "Dashboard", &p);
-                        self.sidebar_item(ui, NavPage::AutoSwitch, "↻", "Auto Switch", &p);
-                        self.sidebar_item(ui, NavPage::GameMode, "🎮", "Game Mode", &p);
-                        self.sidebar_item(ui, NavPage::Overlay, "📊", "Overlay HUD", &p);
-                        self.sidebar_item(ui, NavPage::Battery, "🔋", "Battery", &p);
-                        self.sidebar_item(ui, NavPage::Music, "🎵", "Music", &p);
+                        ui.spacing_mut().item_spacing.y = 2.0;
+                        ui.label(RichText::new("CONTROL").size(9.5).strong().color(p.text_muted));
+                        self.sidebar_item(ui, NavPage::Dashboard, VecIcon::Dashboard, "Dashboard", &p);
+                        self.sidebar_item(ui, NavPage::AutoSwitch, VecIcon::AutoSwitch, "Auto Switch", &p);
+                        self.sidebar_item(ui, NavPage::GameMode, VecIcon::GameMode, "Game Mode", &p);
+                        self.sidebar_item(ui, NavPage::Battery, VecIcon::Battery, "Battery", &p);
+                        self.sidebar_item(ui, NavPage::Music, VecIcon::Music, "Music", &p);
 
-                        ui.add_space(10.0);
-                        ui.label(RichText::new("CONNECTION").size(10.0).strong().color(p.text_muted));
-                        self.sidebar_item(ui, NavPage::PhoneHub, "📱", "Phone Hub", &p);
+                        ui.add_space(6.0);
+                        ui.label(RichText::new("CONNECTION").size(9.5).strong().color(p.text_muted));
+                        self.sidebar_item(ui, NavPage::Overlay, VecIcon::OverlayHud, "Overlay HUD", &p);
+                        self.sidebar_item(ui, NavPage::PhoneHub, VecIcon::Phone, "Phone Hub", &p);
 
-                        ui.add_space(10.0);
-                        ui.label(RichText::new("MAINTENANCE").size(10.0).strong().color(p.text_muted));
-                        self.sidebar_item(ui, NavPage::Updates, "🛡", "Updates & Hub", &p);
-                        self.sidebar_item(ui, NavPage::SystemCare, "🧰", "System Care", &p);
-                        self.sidebar_item(ui, NavPage::Uninstaller, "🗑", "Uninstaller", &p);
-                        self.sidebar_item(ui, NavPage::Debloat, "🧹", "Debloat", &p);
+                        ui.add_space(6.0);
+                        ui.label(RichText::new("MAINTENANCE").size(9.5).strong().color(p.text_muted));
+                        self.sidebar_item(ui, NavPage::Updates, VecIcon::Update, "Windows Update", &p);
+                        self.sidebar_item(ui, NavPage::SystemCare, VecIcon::SystemCare, "System Care", &p);
+                        self.sidebar_item(ui, NavPage::Uninstaller, VecIcon::Trash, "Uninstaller", &p);
+                        self.sidebar_item(ui, NavPage::Debloat, VecIcon::Debloat, "Debloat", &p);
 
-                        ui.add_space(10.0);
-                        ui.label(RichText::new("UTILITIES").size(10.0).strong().color(p.text_muted));
-                        self.sidebar_item(ui, NavPage::Terminal, "❯_", "Terminal", &p);
-                        self.sidebar_item(ui, NavPage::Tools, "🛠", "Tools & Timer", &p);
+                        ui.add_space(6.0);
+                        ui.label(RichText::new("UTILITIES").size(9.5).strong().color(p.text_muted));
+                        self.sidebar_item(ui, NavPage::Terminal, VecIcon::Terminal, "Terminal", &p);
+                        self.sidebar_item(ui, NavPage::Tools, VecIcon::Tools, "Tools", &p);
                     });
 
                 ui.with_layout(egui::Layout::bottom_up(egui::Align::LEFT), |ui| {
+                    ui.spacing_mut().item_spacing.y = 2.0;
                     self.sidebar_item(
                         ui,
                         NavPage::Profile,
-                        "👤",
+                        VecIcon::Profile,
                         &self.profile_display.clone(),
                         &p,
                     );
-                    self.sidebar_item(ui, NavPage::Settings, "⚙", "Settings", &p);
-                    self.sidebar_item(ui, NavPage::Trust, "🔒", "Trust & Privacy", &p);
-                    ui.separator();
+                    self.sidebar_item(ui, NavPage::Settings, VecIcon::Settings, "Settings", &p);
+                    self.sidebar_item(ui, NavPage::Trust, VecIcon::Shield, "Trust & Permissions", &p);
+                    ui.add_space(4.0);
+                    // Version + Updates mini card matching v2.1.8 sidebar footer!
+                    Frame::new()
+                        .fill(p.card)
+                        .stroke(Stroke::new(1.0_f32, p.divider))
+                        .corner_radius(CornerRadius::same(8))
+                        .inner_margin(Margin::symmetric(10, 6))
+                        .show(ui, |ui| {
+                            ui.set_width(ui.available_width());
+                            ui.horizontal(|ui| {
+                                ui.label(
+                                    RichText::new(format!("v{}", current_version_string()))
+                                        .size(11.0)
+                                        .strong()
+                                        .color(p.text_secondary),
+                                );
+                                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                                    if ui
+                                        .add(
+                                            egui::Button::new(RichText::new("Updates").size(11.0).color(p.text_primary))
+                                                .fill(p.card_elevated)
+                                                .stroke(Stroke::new(1.0_f32, p.border))
+                                                .corner_radius(CornerRadius::same(6)),
+                                        )
+                                        .clicked()
+                                    {
+                                        self.check_updates_async();
+                                    }
+                                });
+                            });
+                        });
                 });
             });
 
-        // Bottom Status Bar (Steam-style footer with auto-switch status, Help, Check for Updates).
+        // Bottom Status Bar matching original v2.1.8 (Display | HDR | CPU | GPU | Timer).
         egui::TopBottomPanel::bottom("axepower_footer")
-            .exact_height(42.0)
+            .exact_height(38.0)
             .frame(
                 Frame::new()
                     .fill(p.sidebar)
-                    .stroke(Stroke::new(1.0, p.divider))
-                    .inner_margin(Margin::symmetric(16, 6)),
+                    .stroke(Stroke::new(1.0_f32, p.divider))
+                    .inner_margin(Margin::symmetric(16, 4)),
             )
             .show(ctx, |ui| {
                 ui.horizontal_centered(|ui| {
-                    let dot_col = if self.settings.auto_switch_enabled {
-                        p.success
-                    } else {
-                        p.text_muted
-                    };
                     let hz_part = if self.telemetry.display_refresh_hz > 0 {
-                        format!(" {} Hz", self.telemetry.display_refresh_hz)
+                        format!(" {}Hz", self.telemetry.display_refresh_hz)
                     } else {
                         String::new()
                     };
-                    let status_text = if self.settings.auto_switch_enabled {
-                        format!(
-                            "Auto switch enabled  •  Active: {}  •  Display: {}{hz_part}",
-                            self.active_mode.display_name(),
-                            self.telemetry.display_resolution
-                        )
-                    } else {
-                        format!(
-                            "Manual mode: {}  •  Display: {}{hz_part}",
-                            self.active_mode.display_name(),
-                            self.telemetry.display_resolution
-                        )
-                    };
-                    ui.label(RichText::new("●").color(dot_col).size(11.0));
-                    ui.label(RichText::new(status_text).size(12.0).color(p.text_secondary));
+                    draw_vec_icon(ui, VecIcon::Display, 14.0, p.accent);
+                    ui.label(
+                        RichText::new(format!("Display: {}{hz_part}", self.telemetry.display_resolution))
+                            .size(11.5)
+                            .color(p.text_secondary),
+                    );
+                    ui.add_space(6.0);
+                    ui.label(RichText::new("HDR:").size(11.5).color(p.text_muted));
+                    badge_pill(ui, "Off", p.text_secondary, 26);
+
+                    ui.add_space(10.0);
+                    draw_vec_icon(ui, VecIcon::Cpu, 14.0, p.smart);
+                    let short_cpu = self
+                        .telemetry
+                        .cpu_name
+                        .replace("13th Gen ", "")
+                        .replace("(R)", "")
+                        .replace("(TM)", "")
+                        .split(" @ ")
+                        .next()
+                        .unwrap_or("CPU")
+                        .trim()
+                        .to_string();
+                    ui.label(RichText::new(format!("CPU: {short_cpu}")).size(11.5).color(p.text_secondary));
+
+                    ui.add_space(10.0);
+                    draw_vec_icon(ui, VecIcon::Gpu, 14.0, Color32::from_rgb(168, 85, 247));
+                    let short_gpu = self
+                        .telemetry
+                        .gpu_name
+                        .replace("NVIDIA GeForce ", "RTX ")
+                        .replace("RTX RTX ", "RTX ");
+                    ui.label(RichText::new(format!("GPU: {short_gpu}")).size(11.5).color(p.text_secondary));
 
                     if let Some((ref msg, _)) = self.toast_message {
-                        ui.add_space(14.0);
+                        ui.add_space(10.0);
                         badge_pill(ui, msg, p.accent, 34);
                     }
 
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        if ui.button("↻ Updates").clicked() {
-                            self.check_updates_async();
-                        }
-                        if ui.button("? Help").clicked() {
-                            let _ = open_url_safe(HELP_URL);
+                        let (trect, tresp) = ui.allocate_exact_size(Vec2::splat(26.0), egui::Sense::click());
+                        paint_vec_icon(
+                            ui.painter(),
+                            trect.shrink(4.0),
+                            VecIcon::Timer,
+                            if tresp.hovered() { p.text_primary } else { p.text_secondary },
+                        );
+                        if tresp.on_hover_text("Power Timer").clicked() {
+                            self.tools_tab = ToolsTab::Timer;
+                            self.page = NavPage::Tools;
                         }
                         if self
                             .latest_update
@@ -773,7 +833,7 @@ impl eframe::App for AxePowerApp {
                             .map(|u| u.update_available)
                             .unwrap_or(false)
                         {
-                            if accent_button(ui, &p, "View Release Notes").clicked() {
+                            if accent_button(ui, &p, "Release Notes").clicked() {
                                 self.patch_notes_open = true;
                             }
                         }
@@ -789,17 +849,17 @@ impl eframe::App for AxePowerApp {
             .unwrap_or_default();
         if dl_state.active || dl_state.verified_path.is_some() || dl_state.error.is_some() {
             egui::TopBottomPanel::bottom("axepower_update_banner")
-                .exact_height(44.0)
+                .exact_height(42.0)
                 .frame(
                     Frame::new()
                         .fill(Color32::from_rgb(18, 45, 72))
-                        .stroke(Stroke::new(1.0, p.accent))
+                        .stroke(Stroke::new(1.0_f32, p.accent))
                         .inner_margin(Margin::symmetric(16, 6)),
                 )
                 .show(ctx, |ui| {
                     ui.horizontal_centered(|ui| {
                         if let Some(ref err) = dl_state.error {
-                            ui.label(RichText::new(format!("⚠ Update error: {err}")).color(p.error).size(12.5));
+                            ui.label(RichText::new(format!("Update error: {err}")).color(p.error).size(12.5));
                             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                                 if ui.button("Dismiss").clicked() {
                                     if let Ok(mut g) = self.update_download.lock() {
@@ -809,7 +869,7 @@ impl eframe::App for AxePowerApp {
                             });
                         } else if dl_state.active {
                             ui.label(
-                                RichText::new(format!("⬇ {}", dl_state.phase))
+                                RichText::new(&dl_state.phase)
                                     .strong()
                                     .color(Color32::WHITE)
                                     .size(12.5),
@@ -826,10 +886,11 @@ impl eframe::App for AxePowerApp {
                                 .map(|d| d.saturating_duration_since(Instant::now()).as_secs())
                                 .unwrap_or(0);
                             let txt = if self.settings.auto_install_updates && !self.update_restart_cancelled {
-                                format!("✓ {ver} verified — installing & restarting in {rem}s...")
+                                format!("{ver} verified - installing & restarting in {rem}s...")
                             } else {
-                                format!("✓ {ver} downloaded & SHA-256 verified.")
+                                format!("{ver} downloaded & SHA-256 verified.")
                             };
+                            draw_vec_icon(ui, VecIcon::Check, 14.0, p.success);
                             ui.label(RichText::new(txt).strong().color(Color32::WHITE).size(12.5));
                             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                                 if ui.button("Later").clicked() {
@@ -847,14 +908,13 @@ impl eframe::App for AxePowerApp {
                 });
         }
 
-        // Top Header Bar (battery pill on Dashboard + compact header music player!).
+        // Open Header Bar (no boxy divider line, big crisp green battery graphic + Music toggle + Help).
         egui::TopBottomPanel::top("axepower_header")
-            .exact_height(46.0)
+            .exact_height(52.0)
             .frame(
                 Frame::new()
                     .fill(p.window)
-                    .stroke(Stroke::new(1.0, p.divider))
-                    .inner_margin(Margin::symmetric(20, 6)),
+                    .inner_margin(Margin::symmetric(20, 10)),
             )
             .show(ctx, |ui| {
                 ui.horizontal_centered(|ui| {
@@ -865,49 +925,77 @@ impl eframe::App for AxePowerApp {
                     } else {
                         p.accent
                     };
-                    let power_lbl = if self.power_status.is_plugged_in {
-                        "AC POWER"
-                    } else {
-                        "ON BATTERY"
-                    };
-                    badge_pill(
+                    draw_big_battery_badge(
                         ui,
-                        &format!("🔋 {}%  |  {}", self.power_status.battery_percentage, power_lbl),
+                        self.power_status.battery_percentage,
+                        self.power_status.is_plugged_in,
                         bat_col,
-                        36,
                     );
 
-                    // Compact header player when not already on Music page.
-                    let msnap = self.music_service.snapshot();
-                    if self.page != NavPage::Music && msnap.current_track.is_some() {
-                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                            if ui.button("⏭").clicked() {
-                                self.music_service.next();
-                            }
-                            if ui
-                                .button(if msnap.status == PlaybackStatus::Playing { "⏸" } else { "▶" })
-                                .clicked()
-                            {
-                                self.music_service.toggle_play_pause();
-                            }
-                            if let Some(ref tr) = msnap.current_track {
-                                if ui
-                                    .button(RichText::new(format!("♫ {}", tr.title)).size(12.0))
-                                    .clicked()
-                                {
-                                    self.page = NavPage::Music;
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        ui.spacing_mut().item_spacing.x = 10.0;
+                        if ui
+                            .add(
+                                egui::Button::new(RichText::new("? Help").size(12.0).color(p.text_secondary))
+                                    .frame(false),
+                            )
+                            .clicked()
+                        {
+                            let _ = open_url_safe(HELP_URL);
+                        }
+                        let msnap = self.music_service.snapshot();
+                        let music_btn = Frame::new()
+                            .fill(p.card)
+                            .stroke(Stroke::new(1.0_f32, p.border))
+                            .corner_radius(CornerRadius::same(8))
+                            .inner_margin(Margin::symmetric(10, 5))
+                            .show(ui, |ui| {
+                                // Outer layout is right_to_left; emit right-most item first so the pill stays compact.
+                                ui.spacing_mut().item_spacing.x = 6.0;
+                                draw_vec_icon(
+                                    ui,
+                                    if self.header_music_open { VecIcon::ChevronUp } else { VecIcon::ChevronDown },
+                                    11.0,
+                                    p.text_muted,
+                                );
+                                let lbl = msnap
+                                    .current_track
+                                    .as_ref()
+                                    .map(|t| t.title.clone())
+                                    .unwrap_or_else(|| "Music".to_string());
+                                ui.label(RichText::new(lbl).size(12.0).color(p.text_primary));
+                                draw_vec_icon(ui, VecIcon::Music, 13.0, p.text_primary);
+                            })
+                            .response
+                            .interact(egui::Sense::click());
+                        if music_btn.clicked() {
+                            self.header_music_open = !self.header_music_open;
+                        }
+                        if self.header_music_open {
+                            ui.horizontal(|ui| {
+                                let (pr, p_res) = ui.allocate_exact_size(Vec2::splat(22.0), egui::Sense::click());
+                                paint_vec_icon(ui.painter(), pr.shrink(3.0), VecIcon::Prev, p.text_primary);
+                                if p_res.clicked() {
+                                    self.music_service.previous();
                                 }
-                            }
-                        });
-                    } else {
-                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                            ui.label(
-                                RichText::new(format!("v{} • Rust", current_version_string()))
-                                    .size(11.5)
-                                    .color(p.text_muted),
-                            );
-                        });
-                    }
+                                let (tr, t_res) = ui.allocate_exact_size(Vec2::splat(22.0), egui::Sense::click());
+                                paint_vec_icon(
+                                    ui.painter(),
+                                    tr.shrink(2.0),
+                                    if msnap.status == PlaybackStatus::Playing { VecIcon::Pause } else { VecIcon::Play },
+                                    p.accent,
+                                );
+                                if t_res.clicked() {
+                                    self.music_service.toggle_play_pause();
+                                }
+                                let (nr, n_res) = ui.allocate_exact_size(Vec2::splat(22.0), egui::Sense::click());
+                                paint_vec_icon(ui.painter(), nr.shrink(3.0), VecIcon::Next, p.text_primary);
+                                if n_res.clicked() {
+                                    self.music_service.next();
+                                }
+                            });
+                        }
+                    });
                 });
             });
 
@@ -1035,7 +1123,7 @@ impl eframe::App for AxePowerApp {
             egui::Window::new("Ambient Mode")
                 .collapsible(false)
                 .anchor(egui::Align2::CENTER_CENTER, Vec2::ZERO)
-                .frame(Frame::new().fill(c32("#E6090A0D")).stroke(Stroke::new(1.0, p.accent)).corner_radius(CornerRadius::same(18)).inner_margin(Margin::same(28)))
+                .frame(Frame::new().fill(c32("#E6090A0D")).stroke(Stroke::new(1.0_f32, p.accent)).corner_radius(CornerRadius::same(18)).inner_margin(Margin::same(28)))
                 .show(ctx, |ui| {
                     ui.set_width(420.0);
                     ui.vertical_centered(|ui| {

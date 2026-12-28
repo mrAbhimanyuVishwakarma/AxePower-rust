@@ -17,10 +17,10 @@ pub fn render(app: &mut AxePowerApp, ui: &mut Ui, p: &SkinPalette) {
 
     ui.horizontal(|ui| {
         for (tab, lbl) in [
-            (CareTab::Cleanup, "🧹 Junk Cleanup"),
-            (CareTab::Tweaks, "⚙ Tweaks"),
-            (CareTab::Dns, "🌐 DNS Optimizer"),
-            (CareTab::Doctor, "🩺 System Doctor"),
+            (CareTab::Cleanup, "Junk Cleanup"),
+            (CareTab::Tweaks, "Tweaks"),
+            (CareTab::Dns, "DNS Optimizer"),
+            (CareTab::Doctor, "System Doctor"),
         ] {
             if ui.selectable_label(app.care_tab == tab, lbl).clicked() {
                 app.care_tab = tab;

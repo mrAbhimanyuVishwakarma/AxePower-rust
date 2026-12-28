@@ -15,9 +15,9 @@ pub fn render(app: &mut AxePowerApp, ui: &mut Ui, p: &SkinPalette) {
 
     ui.horizontal(|ui| {
         for (tab, lbl) in [
-            (UpdatesTab::SoftwareHub, "🛍 Software Hub"),
-            (UpdatesTab::Upgrades, "🔄 Upgrades"),
-            (UpdatesTab::UpdateShield, "🛡 Update Shield"),
+            (UpdatesTab::SoftwareHub, "Software Hub"),
+            (UpdatesTab::Upgrades, "Upgrades"),
+            (UpdatesTab::UpdateShield, "Update Shield"),
         ] {
             if ui.selectable_label(app.updates_tab == tab, lbl).clicked() {
                 app.updates_tab = tab;

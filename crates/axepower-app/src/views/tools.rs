@@ -18,9 +18,9 @@ pub fn render(app: &mut AxePowerApp, ui: &mut Ui, p: &SkinPalette) {
 
     ui.horizontal(|ui| {
         for (tab, lbl) in [
-            (ToolsTab::Utilities, "🛠 Utilities"),
-            (ToolsTab::Timer, "⏱ Power Timer"),
-            (ToolsTab::Routines, "⚡ Routines"),
+            (ToolsTab::Utilities, "Utilities"),
+            (ToolsTab::Timer, "Power Timer"),
+            (ToolsTab::Routines, "Routines"),
         ] {
             if ui.selectable_label(app.tools_tab == tab, lbl).clicked() {
                 app.tools_tab = tab;
